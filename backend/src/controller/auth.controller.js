@@ -3,7 +3,8 @@ const bcryptjs = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 async function registerController(req, res) {
-  const { username, email, password } = req.body;
+  try {
+    const { username, email, password, confirmPassword} = req.body;
 
   const isUserAlreadyExists = await userModel.findOne({
     $or: [{ username }, { email }],
@@ -11,6 +12,12 @@ async function registerController(req, res) {
 
   if (isUserAlreadyExists) {
     return res.status(400).json({ message: "User already exists" });
+  }
+
+  if(password !== confirmPassword){
+   return res.status(400).json({
+  "message": "Passwords do not match"
+})
   }
 
   const hash = await bcryptjs.hash(password, 10);
@@ -36,6 +43,10 @@ async function registerController(req, res) {
       email: user.email,
     },
   });
+  } catch (error) {
+    res.status(500).json({message:error.message})
+  }
+  
 }
 
 const loginController = async (req, res) => {
